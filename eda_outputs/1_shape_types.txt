@@ -1,0 +1,21 @@
+Number of rows: 2872
+Number of columns: 18
+
+season            object
+date              object
+stage             object
+group             object
+matchday         float64
+home_team         object
+away_team         object
+home_goals_90      int64
+away_goals_90      int64
+total_goals        int64
+result            object
+odds_h           float64
+odds_d           float64
+odds_a           float64
+overround        float64
+market_p_h       float64
+market_p_d       float64
+market_p_a       float64

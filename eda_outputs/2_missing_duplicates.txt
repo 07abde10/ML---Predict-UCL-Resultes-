@@ -1,0 +1,20 @@
+               missing_count  missing_pct
+season                     0         0.00
+date                       0         0.00
+stage                      0         0.00
+group                    952        33.15
+matchday                 632        22.01
+home_team                  0         0.00
+away_team                  0         0.00
+home_goals_90              0         0.00
+away_goals_90              0         0.00
+total_goals                0         0.00
+result                     0         0.00
+odds_h                     0         0.00
+odds_d                     0         0.00
+odds_a                     0         0.00
+overround                  0         0.00
+market_p_h                 0         0.00
+market_p_d                 0         0.00
+market_p_a                 0         0.00
+Number of duplicate rows: 0

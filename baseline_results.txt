@@ -1,0 +1,21 @@
+=== DATA SPLIT ===
+Train: 2010 rows (70.0%)
+Val:   431 rows   (15.0%)
+Test:  431 rows  (15.0%)
+
+=== BASELINE MODEL ===
+Rule: predict argmax(market_p_h, market_p_d, market_p_a)
+
+Validation Accuracy : 0.6172 (61.72%)
+Validation Macro-F1 : 0.4563
+
+=== Validation classification report ===
+              precision    recall  f1-score   support
+
+           H       0.56      0.66      0.61       131
+           D       1.00      0.01      0.02        93
+           A       0.64      0.86      0.74       207
+
+    accuracy                           0.62       431
+   macro avg       0.74      0.51      0.46       431
+weighted avg       0.70      0.62      0.54       431
