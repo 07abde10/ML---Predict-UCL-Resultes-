@@ -1,0 +1,219 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\sloppy
+
+\title{\vspace{-1.5cm}\textbf{Predicting UEFA Champions League Results}\\[0.3em]
+\large A short project report: bookmaker baseline versus machine learning models}
+\author{Machine Learning project}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+% ------------------------------------------------------------------
+\section{Objective and dataset}
+
+The goal of this project is to predict the result of a UEFA Champions League
+match as one of three classes: \textbf{H} (home win), \textbf{D} (draw) or
+\textbf{A} (away win).
+
+The dataset is the file \texttt{ucl\_matches\_2004\_2026\_cleaned.csv}. It
+contains \textbf{2{,}872 matches} and \textbf{18 columns}, covering the seasons
+from 2004--05 to 2025--26. The columns describe:
+\begin{itemize}
+  \item the match context: \texttt{season}, \texttt{date}, \texttt{stage},
+        \texttt{group}, \texttt{matchday}, \texttt{home\_team}, \texttt{away\_team};
+  \item the final score: \texttt{home\_goals\_90}, \texttt{away\_goals\_90},
+        \texttt{total\_goals}, \texttt{result};
+  \item the bookmaker odds and implied probabilities:
+        \texttt{odds\_h}, \texttt{odds\_d}, \texttt{odds\_a}, \texttt{overround},
+        \texttt{market\_p\_h}, \texttt{market\_p\_d}, \texttt{market\_p\_a}.
+\end{itemize}
+
+The reference point of the project is a \emph{bookmaker baseline}: predict the
+class with the highest implied probability among
+\texttt{market\_p\_h}, \texttt{market\_p\_d} and \texttt{market\_p\_a}. The
+question is whether machine learning models can do better.
+
+% ------------------------------------------------------------------
+\section{Data quality and preprocessing}
+
+\textbf{Data quality issues found during exploration:}
+\begin{itemize}
+  \item \texttt{group} is missing for 952 rows (33.15\%): these are knockout
+        matches, which have no group letter;
+  \item \texttt{matchday} is missing for 632 rows (22.01\%): again mostly
+        knockout matches;
+  \item \texttt{date} is stored as text, not as a date type;
+  \item \texttt{matchday} is a float instead of an integer because of the
+        missing values;
+  \item there are \textbf{no duplicate rows}; the overround has a few values
+        below 1.0, which is theoretically impossible for a fair book and
+        suggests small errors in the odds data.
+\end{itemize}
+
+\textbf{Preprocessing choices:}
+\begin{itemize}
+  \item the \texttt{date} column is converted into three numeric features
+        (\texttt{year}, \texttt{month}, \texttt{day});
+  \item the post-match columns \texttt{home\_goals\_90},
+        \texttt{away\_goals\_90} and \texttt{total\_goals} are \textbf{removed}
+        to avoid data leakage, since they are only known after the match;
+  \item missing \texttt{group} values become \texttt{"Unknown"} and missing
+        \texttt{matchday} values become \texttt{-1};
+  \item categorical columns (teams, stage, season, etc.) are label-encoded;
+  \item class imbalance is handled explicitly: \texttt{class\_weight='balanced'}
+        for Random Forest, and sample weights for XGBoost and AdaBoost.
+\end{itemize}
+
+\textbf{Data split.} The data is split into 70\% training, 15\% validation and
+15\% test, \emph{stratified} on the target \texttt{result} with
+\texttt{random\_state=42}. This gives 2{,}010 training matches, 431 validation
+matches and 431 test matches. The validation set was used for model selection
+and tuning; the test set was kept untouched until the final evaluation.
+
+% ------------------------------------------------------------------
+\section{Baseline and models}
+
+\textbf{Baseline.} Predict the class with the highest bookmaker implied
+probability. This simple rule is surprisingly strong, because the bookmaker
+already aggregates a lot of information.
+
+\textbf{Models.} Three ensemble models were trained with an initial setting of
+\texttt{n\_estimators=200} and \texttt{random\_state=42}, then tuned with a
+5-fold \texttt{GridSearchCV} on the training set, using macro-F1 as the
+scoring metric. The best configuration of each model was then retrained on the
+full training set.
+
+\begin{table}[h]
+\centering
+\caption{Best hyperparameters found by 5-fold cross-validation (macro-F1).}
+\label{tab:params}
+\begin{tabular}{ll}
+\toprule
+Model & Best hyperparameters \\
+\midrule
+Random Forest & n\_estimators=200, max\_depth=10, min\_samples\_split=5 \\
+XGBoost       & n\_estimators=300, max\_depth=3, learning\_rate=0.01 \\
+AdaBoost      & n\_estimators=300, learning\_rate=0.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------
+\section{Results table and best model}
+
+Table~\ref{tab:results} reports the final scores on the untouched test set.
+Figure~\ref{fig:comparison} shows the same comparison as a barplot.
+
+\begin{table}[h]
+\centering
+\caption{Test-set comparison. Best value per metric in bold.}
+\label{tab:results}
+\begin{tabular}{lccc}
+\toprule
+Model & Accuracy & Macro-F1 & ROC-AUC (OvR) \\
+\midrule
+Baseline (bookmaker) & \textbf{0.5940} & 0.4351 & \textbf{0.7370} \\
+Random Forest        & 0.5615 & 0.4930 & 0.7097 \\
+XGBoost              & 0.5592 & \textbf{0.5100} & 0.7279 \\
+AdaBoost             & 0.5174 & 0.5049 & 0.7170 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_model_comparison.png}
+\caption{Accuracy, macro-F1 and ROC-AUC of the four approaches on the test set.}
+\label{fig:comparison}
+\end{figure}
+
+\textbf{Which model wins?} If we use \textbf{macro-F1} as the decision metric,
+\textbf{XGBoost wins} with a macro-F1 of 0.5100, against 0.4351 for the
+bookmaker baseline, i.e.\ an improvement of \textbf{+0.0749} (+7.49 points).
+
+This result must be read honestly. The baseline still has a higher
+\emph{accuracy} (0.5940 vs 0.5592) and a slightly higher \emph{ROC-AUC}
+(0.7370 vs 0.7279). The reason is that the baseline \textbf{never predicts a
+draw}: its F1 for class D is exactly 0. XGBoost is worse on raw accuracy but
+much better balanced across the three classes, which is exactly what macro-F1
+rewards.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.55\textwidth]{fig_confusion_matrix.png}
+\caption{Confusion matrix of the best model (XGBoost) on the test set.}
+\label{fig:confusion}
+\end{figure}
+
+Figure~\ref{fig:confusion} confirms this: XGBoost does predict draws (column
+\texttt{pred D} is no longer empty), even if draws remain hard. Per-class
+results for XGBoost are approximately: H (F1 0.66), A (F1 0.60) and D (F1 0.27).
+
+% ------------------------------------------------------------------
+\section{Feature importance}
+
+Figure~\ref{fig:importance} shows the top features of the best model
+(XGBoost, gain-based importance). The bookmaker-derived features dominate:
+\texttt{market\_p\_a}, \texttt{odds\_a}, \texttt{odds\_h} and
+\texttt{odds\_d} are the most important. Team identity, season and calendar
+features have a much smaller effect. In other words, the models mostly learn
+\emph{how to re-weight the bookmaker information}, and add only a little
+independent signal.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{fig_feature_importance.png}
+\caption{Top 15 feature importances of XGBoost.}
+\label{fig:importance}
+\end{figure}
+
+% ------------------------------------------------------------------
+\section{Limitations and next steps}
+
+\textbf{Limitations.}
+\begin{itemize}
+  \item Draws are intrinsically hard to predict; all models have low recall
+        for class D.
+  \item The bookmaker odds are already very informative, so the models mostly
+        reproduce them and struggle to add real value.
+  \item Some columns had missing values (group, matchday), and the odds data
+        contains a few suspicious overround values.
+  \item The test set is small (431 matches), so differences of a few points
+        are within noise.
+  \item Label encoding of team names does not capture team strength in a
+        meaningful way.
+\end{itemize}
+
+\textbf{Next steps.}
+\begin{itemize}
+  \item Build proper team-strength features (Elo ratings, recent form,
+        goals scored/conceded) instead of raw team labels.
+  \item Use calibrated probabilities and tune the decision threshold, or use
+        a custom cost matrix, to better handle draws.
+  \item Try ordinal or hierarchical approaches (first H/A, then draw vs.\ not
+        draw).
+  \item Evaluate with repeated cross-validation or a rolling time-based split
+        to reduce the effect of the small test set.
+  \item Check the odds data quality and correct the overround anomalies.
+\end{itemize}
+
+\vspace{0.5em}
+\noindent\emph{Conclusion.} The honest summary is that the bookmaker baseline
+is a very strong reference: it wins on accuracy and ROC-AUC. XGBoost wins on
+macro-F1 (+7.49 points) because it actually predicts draws, but the gain is
+modest and the task remains hard.
+
+\end{document}
