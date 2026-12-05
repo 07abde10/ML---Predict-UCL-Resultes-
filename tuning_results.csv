@@ -1,0 +1,4 @@
+Model,Best Params,Best CV Macro-F1,Search Time (s),Val Accuracy,Val Macro-F1
+Random Forest,"{'max_depth': 10, 'min_samples_split': 5, 'n_estimators': 200}",0.4868862648415817,94.81406092643738,0.5661252900232019,0.4833363847946945
+XGBoost,"{'learning_rate': 0.01, 'max_depth': 3, 'n_estimators': 300}",0.4883978494040909,96.67430996894836,0.5777262180974478,0.5296964663243733
+AdaBoost,"{'learning_rate': 0.1, 'n_estimators': 300}",0.511910238236411,24.315330743789673,0.5243619489559165,0.5058340085766432
