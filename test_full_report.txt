@@ -1,0 +1,64 @@
+TEST SET - DETAILED REPORT
+
+===== Baseline (bookmaker) =====
+Accuracy: 0.5940
+Macro-F1: 0.4351
+ROC-AUC: 0.7370
+class  precision   recall       f1
+    H    0.62963 0.825243 0.714286
+    D    0.00000 0.000000 0.000000
+    A    0.53750 0.656489 0.591065
+Confusion matrix (H,D,A):
+        pred_H  pred_D  pred_A
+true_H     170       0      36
+true_D      56       0      38
+true_A      44       1      86
+
+===== Random Forest =====
+Accuracy: 0.5615
+Macro-F1: 0.4930
+ROC-AUC: 0.7097
+class  precision   recall       f1
+    H   0.665094 0.684466 0.674641
+    D   0.327273 0.191489 0.241611
+    A   0.506098 0.633588 0.562712
+Confusion matrix (H,D,A):
+        pred_H  pred_D  pred_A
+true_H     141      21      44
+true_D      39      18      37
+true_A      32      16      83
+
+===== XGBoost =====
+Accuracy: 0.5592
+Macro-F1: 0.5100
+ROC-AUC: 0.7279
+class  precision   recall       f1
+    H   0.709497 0.616505 0.659740
+    D   0.296296 0.255319 0.274286
+    A   0.526316 0.687023 0.596026
+Confusion matrix (H,D,A):
+        pred_H  pred_D  pred_A
+true_H     127      35      44
+true_D      33      24      37
+true_A      19      22      90
+
+===== AdaBoost =====
+Accuracy: 0.5174
+Macro-F1: 0.5049
+ROC-AUC: 0.7170
+class  precision   recall       f1
+    H   0.760563 0.524272 0.620690
+    D   0.253086 0.436170 0.320312
+    A   0.582677 0.564885 0.573643
+Confusion matrix (H,D,A):
+        pred_H  pred_D  pred_A
+true_H     108      74      24
+true_D      24      41      29
+true_A      10      47      74
+
+COMPARISON:
+               model  accuracy  macro_f1  roc_auc
+Baseline (bookmaker)  0.593968  0.435117 0.737031
+       Random Forest  0.561485  0.492988 0.709677
+             XGBoost  0.559165  0.510017 0.727873
+            AdaBoost  0.517401  0.504882 0.717008
